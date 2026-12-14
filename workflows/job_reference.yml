@@ -1,0 +1,67 @@
+# Reference job configuration exported from a successful Databricks Workflows run.
+# Removed the original workspace-specific parent_path for public distribution.
+# This is a job resource snippet, not a complete deployable Databricks Asset Bundle.
+# Paths and hard-coded test execution_date must be configured for your workspace.
+resources:
+  jobs:
+    trabajo_integrador_ads_final:
+      name: trabajo_integrador_ads_final
+      schedule:
+        quartz_cron_expression: 8 0 8 * * ?
+        timezone_id: America/Buenos_Aires
+        pause_status: PAUSED
+      tasks:
+        - task_key: setup_bronze
+          notebook_task:
+            notebook_path: /Workspace/trabajo_integrador/01_setup_bronze
+            source: WORKSPACE
+        - task_key: landing_bronze
+          depends_on:
+            - task_key: setup_bronze
+          notebook_task:
+            notebook_path: /Workspace/trabajo_integrador/04_orchestrate_landing_bronze
+            base_parameters:
+              execution_date: 2026-11-03
+              seed: "2026"
+              project_workspace_path: /trabajo_integrador
+            source: WORKSPACE
+        - task_key: setup_silver_gold
+          depends_on:
+            - task_key: landing_bronze
+          notebook_task:
+            notebook_path: /Workspace/trabajo_integrador/05_setup_silver_gold
+            source: WORKSPACE
+        - task_key: process_silver
+          depends_on:
+            - task_key: setup_silver_gold
+          for_each_task:
+            inputs: '["advertisers", "campaigns", "ads", "impressions", "clicks",
+              "conversions"]'
+            concurrency: 1
+            task:
+              task_key: build_silver_entity
+              notebook_task:
+                notebook_path: /Workspace/trabajo_integrador/06_build_silver
+                base_parameters:
+                  entity: "{{input}}"
+                  mode: all
+                  execution_date: 2026-11-03
+                source: WORKSPACE
+        - task_key: build_gold
+          depends_on:
+            - task_key: process_silver
+          notebook_task:
+            notebook_path: /Workspace/trabajo_integrador/07_build_gold
+            base_parameters:
+              mode: all
+              execution_date: 2026-11-03
+            source: WORKSPACE
+        - task_key: validate_medallion
+          depends_on:
+            - task_key: build_gold
+          notebook_task:
+            notebook_path: /Workspace/trabajo_integrador/08_validate_medallion
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
