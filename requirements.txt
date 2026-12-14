@@ -1,0 +1,3 @@
+# Dependency used by the provided synthetic data generator.
+# Spark and dbutils are supplied by the Databricks notebook runtime.
+faker

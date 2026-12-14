@@ -1,0 +1,29 @@
+# Databricks / local config
+.databricks/
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Generated datasets and exports (small examples are tracked)
+data/raw/
+data/processed/
+data/landing/
+data/bronze/
+data/silver/
+data/gold/
+*.dbc
+*.zip
+
+# Notebooks checkpoints and system files
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
